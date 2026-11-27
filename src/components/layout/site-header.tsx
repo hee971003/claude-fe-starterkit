@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { ThemeToggle } from "@/components/common/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { siteConfig, type NavItem } from "@/config/site";
 import { cn } from "@/lib/utils";
@@ -56,29 +57,33 @@ export function SiteHeader() {
           {siteConfig.name}
         </Link>
 
-        {/* 데스크톱 메뉴 */}
-        <nav aria-label="주요 메뉴" className="hidden items-center gap-1 md:flex">
-          {siteConfig.navItems.map((item) => (
-            <NavLink
-              key={item.href}
-              item={item}
-              isActive={isActivePath(pathname, item.href)}
-            />
-          ))}
-        </nav>
+        <div className="flex items-center gap-1">
+          {/* 데스크톱 메뉴 */}
+          <nav aria-label="주요 메뉴" className="hidden items-center gap-1 md:flex">
+            {siteConfig.navItems.map((item) => (
+              <NavLink
+                key={item.href}
+                item={item}
+                isActive={isActivePath(pathname, item.href)}
+              />
+            ))}
+          </nav>
 
-        {/* 모바일 메뉴 토글 */}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="md:hidden"
-          aria-label={isMenuOpen ? "메뉴 닫기" : "메뉴 열기"}
-          aria-expanded={isMenuOpen}
-          aria-controls="mobile-nav"
-          onClick={() => setIsMenuOpen((prev) => !prev)}
-        >
-          {isMenuOpen ? <X /> : <Menu />}
-        </Button>
+          <ThemeToggle />
+
+          {/* 모바일 메뉴 토글 */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            aria-label={isMenuOpen ? "메뉴 닫기" : "메뉴 열기"}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-nav"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+          >
+            {isMenuOpen ? <X /> : <Menu />}
+          </Button>
+        </div>
       </div>
 
       {isMenuOpen && (
