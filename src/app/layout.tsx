@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   description: siteConfig.description,
 };
 
-// 루트는 html/body와 전역 Provider만 둔다. 헤더·푸터·사이드바는 라우트 그룹 레이아웃이 맡는다.
+// 루트는 html/body와 전역 Provider만 둔다. 헤더·푸터·사이드바는 각 경로의 페이지나 layout.tsx가 맡는다.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
