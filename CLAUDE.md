@@ -14,69 +14,61 @@ npx tsc --noEmit       # 타입만 검사 (스크립트 없음)
 npx shadcn@latest add <component>   # shadcn/ui 컴포넌트 추가
 ```
 
-- 테스트 러너는 설정되어 있지 않습니다(테스트 스크립트, 테스트 의존성, 테스트 파일 없음). 단일 테스트 실행 방법도 없으므로, 검증은 `npm run lint`, `npx tsc --noEmit`, `npm run build`와 `npm run dev`에서의 직접 확인으로 합니다.
-- 백엔드 기본 주소는 `http://localhost:8088`입니다(`src/lib/env.ts`). 다른 주소는 `.env.local`의 `NEXT_PUBLIC_API_BASE_URL`로 바꿉니다.
+- 테스트 러너는 없습니다. 검증은 `npm run lint`, `npx tsc --noEmit`, `npm run build`, `npm run dev`에서의 직접 확인으로 합니다.
+- 백엔드 기본 주소는 `http://localhost:8088`입니다. 바꾸려면 `.env.local`의 `NEXT_PUBLIC_API_BASE_URL`을 수정합니다.
 
 ## 필수 참고
 
-- 이 프로젝트는 Next.js 16.4.6입니다. 학습 데이터의 Next.js와 API·컨벤션이 다를 수 있으므로, 코드를 작성하기 전에 `node_modules/next/dist/docs/`의 관련 가이드를 읽고 deprecation 안내를 따르세요 (`AGENTS.md` 참고).
-- `next.config.ts`는 `cacheComponents: true`, `partialPrefetching: true`를 사용합니다.
-- Tailwind CSS v4입니다. 설정은 `src/app/globals.css`의 `@theme`에서 하며, `tailwind.config.*`는 만들지 않습니다.
-- `@tanstack/react-table`은 v8로 고정되어 있습니다. v9는 API가 달라 shadcn 데이터 테이블 패턴과 맞지 않습니다.
-- 경로 별칭 `@/*`는 `src/*`에 매핑됩니다 (`tsconfig.json`).
+- Next.js 16.4.6 / React 19.3입니다. 학습 데이터와 API·컨벤션이 다르므로, 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 관련 가이드를 읽고 deprecation 안내를 따르세요 (`AGENTS.md` 참고).
+- `next.config.ts`는 `cacheComponents: true`, `partialPrefetching: true`를 씁니다. 캐싱·프리페치 관련 코드는 이 설정을 전제로 작성합니다.
+- Tailwind CSS v4입니다. 설정은 `src/app/globals.css`의 `@theme`에서 하며 `tailwind.config.*`는 만들지 않습니다.
+- `@tanstack/react-table`은 v8로 고정입니다. v9는 API가 달라 shadcn 데이터 테이블 패턴과 맞지 않습니다.
+- 경로 별칭 `@/*` → `src/*`.
 
-## 아키텍처 (큰 흐름)
+## 아키텍처
 
-### 라우트 구조와 셸
+### 라우트와 셸
 
-- `src/app/layout.tsx`는 `html`/`body`와 `Providers`만 둡니다. 헤더, 푸터, 사이드바는 라우트 그룹 레이아웃이 맡습니다.
-- `(marketing)/layout.tsx`는 `PublicShell`(헤더 + `<main>` + 푸터)을 씁니다. 사이드바가 없습니다.
-- `(app)/layout.tsx`는 전체 폭 헤더 아래에 `SidebarProvider`를 두고, `AppSidebar`와 `SidebarInset`(`<main>` 역할)을 나란히 둡니다. 푸터는 `SidebarInset` 안에 있어서 본문과 같은 중심에 정렬됩니다.
-- `not-found.tsx`와 `error.tsx`도 `PublicShell`을 써서 헤더와 푸터를 유지합니다.
-- 페이지는 `PageContainer`(`components/layout/page-container.tsx`)로 틀을 잡습니다. `PageContainer`는 `div`이므로 `<main>`을 중첩하지 않습니다.
-- 폭 기준은 `Container`의 `size`(sm·md·lg·full)에서 한 번에 정합니다. 헤더와 푸터도 같은 `Container`를 씁니다.
+- `app/layout.tsx`는 `html`/`body`와 `Providers`만 둡니다. 헤더·푸터·사이드바는 각 페이지나 하위 `layout.tsx`가 맡습니다.
+- 공개 셸: `app/page.tsx`, `not-found.tsx`, `error.tsx`는 `PublicShell`(헤더 + `<main>` + 푸터)을 직접 씁니다. 사이드바가 없습니다.
+- 앱 셸: `app/dashboard/layout.tsx`가 전체 폭 `SiteHeader` 아래에 `SidebarProvider` → `AppSidebar` + `SidebarInset`(`<main>` 역할, 안에 `AppTopbar` 브레드크럼, 본문, `SiteFooter`)을 둡니다.
+- 페이지는 `PageContainer`(`components/layout/page-container.tsx`)로 틀을 잡습니다. `div`이므로 `<main>`을 중첩하지 않습니다. 폭은 `Container`의 `size`(sm·md·lg·full)에서 정하며 헤더·푸터도 같은 `Container`를 씁니다.
+- 사이드바는 shadcn `Sidebar`(`collapsible="icon"`)이며 헤더 아래 고정은 `className="top-14 h-[calc(100svh-3.5rem)]"`로 맞춥니다. 모바일 시트·접기·⌘B는 라이브러리가 처리합니다. `MobileNav`는 lg(1024px) 미만에서 헤더 메뉴와 사이드바 메뉴를 함께 보여 줍니다.
 
 ### 데이터 흐름: 컴포넌트 → 훅 → 서비스 → apiRequest
 
-1. `src/lib/api/client.ts`의 `apiRequest<T>(path, init)`: 공통 fetch 래퍼입니다. `NEXT_PUBLIC_API_BASE_URL`을 붙이고, 응답을 `ApiResponse<T>`로 검사한 뒤 `data`만 반환합니다. 10초 시간 초과는 `ApiError(0, "TIMEOUT")`, 연결 실패는 `NETWORK_ERROR`입니다.
-2. `src/lib/api/*.ts`: 엔드포인트별 서비스 함수입니다. `signal?: AbortSignal`을 받아 TanStack Query의 취소 신호를 그대로 전달합니다.
-3. `src/hooks/*.ts`: `useQuery`를 감싼 훅입니다.
-   - `useFallbackQuery`(`use-fallback-query.ts`): 실패하면 `fallbackData`를 쓰고 `isFallback: true`를 줍니다. `useUsers`, `useDashboardSummary`가 씁니다.
-   - `useHealthCheck`: 샘플로 대체하지 않습니다. 연결 실패가 그대로 보여야 하기 때문입니다.
-4. `src/components/features/*`: 훅을 사용해 화면을 그립니다. 컴포넌트에서 `fetch`를 직접 호출하지 않습니다.
+1. `lib/api/client.ts`의 `apiRequest<T>(path, init)`: 공통 fetch 래퍼. `env.apiBaseUrl`을 붙이고 응답을 `ApiResponse<T>`로 검사해 `data`만 반환합니다. 10초 초과는 `ApiError(0, "TIMEOUT")`, 연결 실패는 `NETWORK_ERROR`.
+2. `lib/api/*.ts`: 엔드포인트별 서비스 함수. `signal?: AbortSignal`을 받아 TanStack Query의 취소 신호를 그대로 전달합니다.
+3. `hooks/*.ts`: `useQuery`를 감싼 훅.
+   - `useFallbackQuery`: 실패하면 `lib/mock`의 `fallbackData`를 쓰고 `isFallback: true`를 줍니다. `useUsers`, `useDashboardSummary`가 사용하며 화면에는 `FallbackNotice`를 띄웁니다.
+   - `useHealthCheck`: 샘플로 대체하지 않습니다. 연결 실패가 그대로 보여야 합니다.
+4. `components/features/*`: 훅으로 화면을 그립니다. 컴포넌트에서 `fetch`를 직접 호출하지 않습니다.
 
-백엔드 응답은 Spring Boot의 `ApiResponse`(`{ success, data, error: { code, message } }`)와 같아야 하며, 프론트 타입(`src/types/api.ts`)도 이 형식을 따릅니다.
-
-### 전역 Provider
-
-- `components/providers/providers.tsx`가 Theme, `QueryClientProvider`, `TooltipProvider`, `Toaster`를 묶습니다.
-- QueryClient는 브라우저에서 한 번만 만들고 서버에서는 요청마다 새로 만듭니다(`environmentManager.isServer()`). 기본값은 `staleTime` 60초, `retry: 1`입니다.
+백엔드 응답은 Spring Boot `ApiResponse`(`{ success, data, error: { code, message } }`)와 같아야 하며 프론트 타입(`types/api.ts`)도 따릅니다.
 
 ### 컴포넌트 계층
 
 `L0 기반(providers) → L1 ui → L2 common → L3 layout → L4 features → L5 page`
 
-위 계층만 아래 계층을 import합니다. `ui`는 `common`과 `features`를 모르고, `common`은 `User` 같은 도메인 타입을 모릅니다. 자세한 내용은 `docs/components.md`에 있습니다.
+위 계층만 아래 계층을 import합니다. `ui`는 `common`·`features`를 모르고, `common`은 `User` 같은 도메인 타입을 모릅니다. `components/ui`는 shadcn 생성물이지만 직접 수정해도 됩니다. 인벤토리와 설치 우선순위는 `docs/components.md`를 봅니다.
 
-### 사이드바와 헤더
+### 전역 Provider와 상태
 
-- 사이드바는 shadcn `Sidebar`(`collapsible="icon"`)입니다. 모바일 시트, 접기 상태, ⌘B 단축키를 라이브러리가 처리합니다. 고정 위치는 `className="top-14 h-[calc(100svh-3.5rem)]"`로 헤더 아래에 맞춥니다.
-- `useIsMobile`(`src/hooks/use-mobile.ts`)은 shadcn Sidebar가 쓰는 훅이며 `usehooks-ts`의 `useMediaQuery`로 구현되어 있습니다.
-- 헤더의 `MobileNav`는 lg(1024px) 미만에서 헤더 메뉴와 사이드바 메뉴를 함께 보여 줍니다.
+- `components/providers/providers.tsx`가 Theme(next-themes), `QueryClientProvider`, `TooltipProvider`, `Toaster`를 묶습니다. QueryClient는 브라우저에서 한 번만, 서버에서는 요청마다 새로 만듭니다(`environmentManager.isServer()`). 기본값은 `staleTime` 60초, `retry: 1`입니다.
+- 전역 상태는 Zustand(`store/counter-store.ts`가 예시). SSR hydration 불일치를 피하려고 `persist`는 쓰지 않습니다.
+- 폼은 React Hook Form + Zod. 스키마는 `lib/validations/`에 두고 Select·Checkbox·Switch는 `Controller`로 연결합니다 (`settings-form.tsx` 참고).
+- 유틸 훅은 `usehooks-ts`로 통일합니다. SSR 화면에서는 `initializeWithValue: false`를 씁니다. 테이블 검색은 `useDebounceValue`, 정렬·페이지 나누기는 TanStack Table이 맡습니다.
 
-### 메뉴와 이름
+## 자주 하는 작업
 
-- 사이트 이름과 메뉴는 `src/config/site.ts`의 `siteConfig`에서 관리합니다. `navItems`는 헤더, `sidebarGroups`는 사이드바, 모바일 시트, 브레드크럼에 쓰입니다.
-- 로고는 `components/common/logo.tsx`입니다. 현재는 임시 SVG 마크이고, 교체할 때 이 파일의 `LogoMark`만 바꾸면 됩니다.
+- **새 페이지**: `app/<경로>/page.tsx`에서 `PageContainer` + `PageHeader`로 조립만 하고, 화면 로직은 `components/features`에 둡니다. `metadata.title`을 지정합니다. 사이드바가 필요하면 `app/dashboard/` 아래에 만듭니다.
+- **메뉴 추가**: `config/site.ts`의 `navItems`(헤더) 또는 `sidebarGroups`(사이드바·모바일 시트·브레드크럼)만 수정합니다. 사이트 이름도 여기서 바꿉니다. 로고는 `components/common/logo.tsx`의 `LogoMark`만 교체합니다.
+- **새 API 연동**: `types/`에 응답 타입 → `lib/api/`에 서비스 함수 → `hooks/`에 훅(필요 시 `useFallbackQuery` + `lib/mock` 샘플) → `features` 컴포넌트 순서로 만듭니다.
+- **로딩 UI**: `app/loading.tsx`가 `PageContainer` + `Skeleton`으로 전역 로딩 화면을 맡습니다. 페이지별 로딩이 필요하면 해당 경로에 `loading.tsx`를 추가합니다.
+- **커밋**: `/git:commit` 커맨드(`.claude/commands/git/commit.md`)로 이모지 + 컨벤셔널 형식, 한국어 메시지로 작성합니다.
+- **환경 변수**: `NEXT_PUBLIC_API_BASE_URL`만 씁니다. 클라이언트 번들에 포함되므로 비밀값을 넣지 않고, `process.env`를 직접 읽지 말고 `lib/env.ts`의 `env`를 사용합니다.
 
-## 상태와 폼
+## 코드 리뷰
 
-- 전역 상태는 Zustand를 씁니다 (`src/store/counter-store.ts`가 예시). `persist`는 SSR hydration 불일치를 피하려고 쓰지 않습니다.
-- 폼은 React Hook Form과 Zod를 씁니다. 검증 스키마는 `src/lib/validations/`에 두고, Select·Checkbox·Switch는 `Controller`로 연결합니다 (`settings-form.tsx`가 예시).
-- 유틸 훅은 `usehooks-ts`로 통일했습니다. SSR이 있는 화면에서는 `initializeWithValue: false`를 씁니다.
-- 테이블 검색은 `useDebounceValue`로 디바운스합니다. 정렬과 페이지 나누기는 TanStack Table이 맡습니다.
-
-## 환경 변수
-
-- `NEXT_PUBLIC_API_BASE_URL`만 사용합니다. `NEXT_PUBLIC_` 접두사 때문에 클라이언트 번들에 포함되므로, 비밀값은 넣지 않습니다.
-- `src/lib/env.ts`가 이 값을 읽습니다. 직접 `process.env`를 읽는 코드를 여러 곳에 만들지 말고 `env` 객체를 사용하세요.
+- 코드 구현(기능 추가, 버그 수정, 리팩터링)을 마치면 작업을 끝내기 전에 반드시 `code-reviewer` 서브에이전트(`.claude/agents/code-reviewer.md`)를 실행합니다.
+- 리뷰의 "필수 수정" 항목은 반영한 뒤 마무리합니다. 서브에이전트는 읽기 전용이므로 수정은 메인 세션이 합니다.

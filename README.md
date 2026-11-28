@@ -59,7 +59,7 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:8088
 | `/examples/store` | 앱 | Zustand 카운터 |
 | `/examples/api` | 앱 | 백엔드 헬스체크와 재시도 |
 
-라우트 그룹 `(marketing)`(공개)과 `(app)`(사이드바 셸)은 URL에 나타나지 않습니다.
+홈(`page.tsx`)은 `PublicShell`(헤더·푸터, 사이드바 없음)을 직접 씁니다. 사이드바 셸은 `dashboard/layout.tsx`에 있습니다.
 
 ## 폴더 구조
 
@@ -69,8 +69,8 @@ src/
 │  ├─ layout.tsx              # html/body + Providers만 둔다
 │  ├─ icon.svg                # 파비콘 (임시 로고)
 │  ├─ loading.tsx / error.tsx / not-found.tsx
-│  ├─ (marketing)/            # 공개 페이지 (헤더·푸터)
-│  └─ (app)/                  # 사이드바 셸: dashboard, examples/*
+│  ├─ page.tsx                # 홈 (PublicShell: 헤더·푸터)
+│  └─ dashboard/              # 사이드바 셸(layout.tsx) + 대시보드 페이지
 ├─ components/
 │  ├─ providers/              # Theme, Query, Tooltip, Toaster
 │  ├─ ui/                     # shadcn/ui 원자 컴포넌트
@@ -115,7 +115,7 @@ src/
 
 ## 새 페이지 추가
 
-1. `src/app/(app)/<경로>/page.tsx`를 만들고 `PageContainer`와 `PageHeader`로 틀을 잡습니다.
+1. `src/app/<경로>/page.tsx`를 만들고 `PageContainer`와 `PageHeader`로 틀을 잡습니다. 사이드바 셸이 필요하면 `dashboard/layout.tsx`를 참고해 `src/app/<경로>/layout.tsx`도 만듭니다.
 2. 상호작용이 필요하면 `"use client"` 컴포넌트를 `components/features/`에 만들고 페이지에서 불러옵니다.
 3. 메뉴에 노출하려면 `src/config/site.ts`의 `sidebarGroups`에 항목을 추가합니다.
-4. 공개 페이지라면 `src/app/(marketing)/` 아래에 둡니다.
+4. 사이드바 없는 공개 페이지라면 페이지 안에서 `PublicShell`로 감쌉니다.
