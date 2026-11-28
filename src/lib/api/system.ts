@@ -1,10 +1,13 @@
 import { apiRequest } from "@/lib/api/client";
 
+// 백엔드 헬스 응답: GET /api/v1/health → { status, database, databaseTime }
 export type HealthStatus = {
   status: string;
+  database?: string;
+  databaseTime?: string;
 };
 
-// 백엔드 헬스체크 예시. 실제 엔드포인트에 맞춰 경로를 수정하세요.
-export function getHealthStatus(): Promise<HealthStatus> {
-  return apiRequest<HealthStatus>("/api/health", { method: "GET" });
+// 백엔드 헬스체크. 실서버는 /api/v1 접두사를 쓴다.
+export function getHealthStatus(signal?: AbortSignal): Promise<HealthStatus> {
+  return apiRequest<HealthStatus>("/api/v1/health", { method: "GET", signal });
 }

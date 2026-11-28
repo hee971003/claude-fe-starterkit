@@ -24,6 +24,9 @@
 .DS_Store
 *.pem
 
+# claude code (개인 권한 설정은 커밋하지 않음)
+.claude/settings.local.json
+
 # debug
 npm-debug.log*
 yarn-debug.log*
@@ -40,3 +43,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Claude 훅 로그/비밀값
+.claude/hooks/*.log
+.claude/hooks/slack-webhook-url
+
+# Playwright MCP 로그/스냅샷
+.playwright-mcp/
