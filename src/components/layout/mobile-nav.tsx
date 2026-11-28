@@ -13,7 +13,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { siteConfig } from "@/config/site";
-import { isActivePath, NavLink } from "@/components/layout/nav-link";
+import { isActiveInGroup, isActivePath, NavLink } from "@/components/layout/nav-link";
 
 // lg(1024px) 미만에서 쓰는 메뉴. 헤더 메뉴와 사이드바 메뉴를 함께 보여 준다.
 export function MobileNav() {
@@ -53,7 +53,7 @@ export function MobileNav() {
                 <NavLink
                   key={item.href}
                   item={item}
-                  isActive={isActivePath(pathname, item.href)}
+                  isActive={isActiveInGroup(pathname, item.href, group.items)}
                   onNavigate={closeMenu}
                   className="w-full"
                 />

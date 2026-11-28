@@ -7,6 +7,6 @@ export type User = {
   name: string;
   email: string;
   createdAt: string;
-  role?: string;
-  status?: UserStatus;
+  role?: string | null;
+  status?: UserStatus | null;
 };

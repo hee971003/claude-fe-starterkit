@@ -12,6 +12,17 @@ export function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+// 같은 목록 안에 더 구체적인(긴) 경로가 일치하면 그 항목만 활성으로 본다.
+// 예: /dashboard/users에서는 "대시보드"가 아니라 "사용자 목록"만 활성이 된다.
+export function isActiveInGroup(pathname: string, href: string, items: { href: string }[]): boolean {
+  if (!isActivePath(pathname, href)) {
+    return false;
+  }
+  return !items.some(
+    (other) => other.href.length > href.length && isActivePath(pathname, other.href),
+  );
+}
+
 type NavLinkProps = {
   item: NavItem;
   isActive: boolean;

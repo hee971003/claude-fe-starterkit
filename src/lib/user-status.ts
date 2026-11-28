@@ -11,9 +11,9 @@ const STATUS_META: Record<UserStatus, StatusMeta> = {
   INACTIVE: { label: "비활성", variant: "outline" },
 };
 
-// 상태를 화면 문구와 Badge 스타일로 바꾼다. 백엔드가 상태를 주지 않으면(undefined) "-"로 표시한다.
-export function getUserStatusMeta(status: UserStatus | undefined): StatusMeta {
-  if (status === undefined) {
+// 상태를 화면 문구와 Badge 스타일로 바꾼다. 백엔드가 상태를 주지 않으면(undefined, null) "-"로 표시한다.
+export function getUserStatusMeta(status: UserStatus | null | undefined): StatusMeta {
+  if (status === undefined || status === null) {
     return { label: "-", variant: "outline" };
   }
   return STATUS_META[status];
