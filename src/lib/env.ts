@@ -1,4 +1,4 @@
-const DEFAULT_API_BASE_URL = "http://localhost:8080";
+const DEFAULT_API_BASE_URL = "http://localhost:8088";
 
 // 값이 없거나 공백뿐이면 기본값을 쓰고, 끝의 슬래시는 제거한다.
 function resolveApiBaseUrl(value: string | undefined): string {
