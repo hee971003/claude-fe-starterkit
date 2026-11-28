@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/common/page-header";
+import { PageContainer } from "@/components/layout/page-container";
 import { ContactForm } from "@/components/features/contact-form";
+import { SettingsForm } from "@/components/features/settings-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = {
@@ -9,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function FormExamplePage() {
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 space-y-8 px-4 py-10 sm:px-6">
+    <PageContainer size="sm">
       <PageHeader
         title="폼 검증"
         description="React Hook Form과 Zod 스키마로 입력값을 검증합니다. 스키마는 src/lib/validations에 있습니다."
@@ -23,6 +25,15 @@ export default function FormExamplePage() {
           <ContactForm />
         </CardContent>
       </Card>
-    </main>
+      <Card>
+        <CardHeader>
+          <CardTitle>설정 폼</CardTitle>
+          <CardDescription>Select, Checkbox, Switch를 같은 방식으로 연결한 예시입니다.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SettingsForm />
+        </CardContent>
+      </Card>
+    </PageContainer>
   );
 }

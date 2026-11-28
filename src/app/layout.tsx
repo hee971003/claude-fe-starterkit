@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { SiteHeader } from "@/components/layout/site-header";
-import { SiteFooter } from "@/components/layout/site-footer";
+import { Providers } from "@/components/providers/providers";
 import { siteConfig } from "@/config/site";
-import { ThemeProvider } from "@/components/common/theme-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,6 +22,7 @@ export const metadata: Metadata = {
   description: siteConfig.description,
 };
 
+// 루트는 html/body와 전역 Provider만 둔다. 헤더·푸터·사이드바는 라우트 그룹 레이아웃이 맡는다.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -32,11 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        <ThemeProvider>
-          <SiteHeader />
-          <div className="flex flex-1 flex-col">{children}</div>
-          <SiteFooter />
-        </ThemeProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

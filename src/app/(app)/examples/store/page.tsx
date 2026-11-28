@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/common/page-header";
+import { PageContainer } from "@/components/layout/page-container";
 import { Counter } from "@/components/features/counter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function StoreExamplePage() {
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 space-y-8 px-4 py-10 sm:px-6">
+    <PageContainer size="sm">
       <PageHeader
         title="전역 상태"
         description="Zustand 스토어로 여러 컴포넌트가 같은 상태를 공유하는 예시입니다. 스토어는 src/store에 있습니다."
@@ -23,6 +24,6 @@ export default function StoreExamplePage() {
           <Counter />
         </CardContent>
       </Card>
-    </main>
+    </PageContainer>
   );
 }
